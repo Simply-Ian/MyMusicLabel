@@ -6,15 +6,34 @@ namespace MyMusicLabel;
 
 public class AppRunner (IServiceProvider services)
 {
-    public void Run()
+    public async Task<int> Run(string? scriptPath = null)
+    {
+        if (scriptPath is null) return await Run(Console.In);
+
+        try
+        {
+            using var reader = File.OpenText(scriptPath);
+            return await Run(reader, echoCommands: true);
+        }
+        catch (Exception exc) when (exc is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            Console.WriteLine($"Не удалось прочитать файл команд \"{scriptPath}\": {exc.Message}");
+            return 1;
+        }
+    }
+
+    private async Task<int> Run(TextReader input, bool echoCommands = false)
     {
         // Команды регаются как transient и контейнер резолвит их зависимости
         CommandContext context = new(services);
         while (!context.ExitRequested)
         {
             Console.Write("> ");
-            var rawInput = Console.ReadLine();
-            if (string.IsNullOrEmpty(rawInput)) continue;
+            var rawInput = await input.ReadLineAsync();
+            if (echoCommands) Console.WriteLine(rawInput ?? "");
+            if (rawInput is null) input = Console.In;
+            if (string.IsNullOrWhiteSpace(rawInput))
+                continue;
             
             var key = _parseInputToCommandKey(rawInput, out var args);
             var command = services.GetKeyedService<ICommand>(key);
