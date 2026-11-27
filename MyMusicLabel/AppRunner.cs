@@ -23,8 +23,19 @@ public class AppRunner (IServiceProvider services)
                 Console.WriteLine("Неизвестная команда");
                 continue;
             }
-            command.Invoke(args.ToArray(), context);
+
+            try
+            {
+                await command.InvokeAsync(args.ToArray(), context);
+            }
+            catch (Exception exc)
+            {
+                Console.WriteLine($"Ошибка при выполнении команды \"{rawInput}\": {exc.Message}");
+                return 1;
+            }
         }
+
+        return 0;
     }
 
     private static string _parseInputToCommandKey(string rawInput, out List<string> args)

@@ -14,15 +14,14 @@ public class FakeStreamingPlatformAppService(
 {
     // Ключ - Id релиза, значение - дата релиза
     private readonly Dictionary<Guid, PublishedRelease> _publishedReleases = [];
-
-    // Кандидат на создание нового класса коллекции - MultiKeyDictionary: нескольким ключам (Id треков) соответствует
-    // одно и то же значение (Id релиза)
+    
     private readonly Dictionary<Guid, Guid> _trackToReleaseId = [];
     
     public void Publish(Release release, Guid artistId, DateOnly date)
     {
         Random rndGen = new(date.DayNumber);
         _publishedReleases.Add(release.Id, new(release, date, (uint)rndGen.Next(50, 1000)));
+        // TODO: трек может быть включен в несколько релизов
         release.TrackIds.ForEach(trackId => _trackToReleaseId.Add(trackId, release.Id));
     }
     

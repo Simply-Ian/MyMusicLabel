@@ -10,6 +10,15 @@ using MyMusicLabel.Infrastructure.Services.Logging;
 
 var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings{DisableDefaults = true});
 var launchLogger = new ConsoleCustomLogger();
+if (args.Length > 1)
+{
+    launchLogger.LogCritical(
+        "Ожидался не более одного аргумента: путь к файлу команд",
+        new ArgumentException("Слишком много аргументов командной строки")
+    );
+    return 1;
+}
+var scriptPath = args.Length == 1 ? args[0] : null;
 Dictionary<string, Guid> aliases;
 try
 {
@@ -38,8 +47,7 @@ builder.Services
 
 using var app = builder.Build();
 app.Start();
-app.Services.GetRequiredService<AppRunner>().Run();
-return 0;
+return await app.Services.GetRequiredService<AppRunner>().Run(scriptPath);
 
 Dictionary<string, Guid> ReadAliases(HostApplicationBuilder hostApplicationBuilder, ConsoleCustomLogger consoleCustomLogger)
 {
