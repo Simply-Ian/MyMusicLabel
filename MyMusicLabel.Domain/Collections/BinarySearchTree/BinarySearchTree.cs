@@ -1,8 +1,9 @@
 using System.Collections;
+using MyMusicLabel.Domain.Serializers;
 
 namespace MyMusicLabel.Domain.Collections.BinarySearchTree;
 
-internal class BinarySearchTree<TValue> : IEnumerable<TreeNode<TValue>>
+internal class BinarySearchTree<TValue> : IEnumerable<TreeNode<TValue>>, IEquatable<BinarySearchTree<TValue>>
     where TValue : IComparable<TValue>, IEquatable<TValue>
 {
     private TreeNode<TValue>? _root;
@@ -148,11 +149,41 @@ internal class BinarySearchTree<TValue> : IEnumerable<TreeNode<TValue>>
         if (curNode is null) return 0;
 
         uint counter = 0;
-        while (curNode is not null && curNode!.Value.Equals(value))
+        while (curNode is not null && curNode.Value.Equals(value))
         {
             counter++;
             curNode = curNode.LeftChild;
         }
         return counter;
     }
+    #region Serialize
+    public static implicit operator TreeMemento<TValue>(BinarySearchTree<TValue> tree) =>
+        new() { Count = tree.Count, Root = tree._root };
+
+    public static implicit operator BinarySearchTree<TValue>(TreeMemento<TValue> memento) =>
+        new() {_root = memento.Root, Count = memento.Count};
+    #endregion
+
+    public bool Equals(BinarySearchTree<TValue>? other)
+    {
+        if (other is null) return false;
+        if (ReferenceEquals(this, other)) return true;
+        if (_root is null && other._root is null) return true;
+        
+        return _root == other._root 
+            && new BinarySearchTree<TValue> { _root = _root?.LeftChild } == new BinarySearchTree<TValue> { _root = other._root?.LeftChild }
+            && new BinarySearchTree<TValue> { _root = _root?.RightChild } == new BinarySearchTree<TValue> { _root = other._root?.RightChild };
+    }
+    public override bool Equals(object? obj)
+    {
+        if (obj is null) return false;
+        if (ReferenceEquals(this, obj)) return true;
+        if (obj.GetType() != GetType()) return false;
+        return Equals((BinarySearchTree<TValue>)obj);
+    }
+    public override int GetHashCode() => _root != null ? _root.GetHashCode() : 0;
+    public static bool operator ==(BinarySearchTree<TValue>? left, BinarySearchTree<TValue>? right) => 
+        Equals(left, right);
+    public static bool operator !=(BinarySearchTree<TValue>? left, BinarySearchTree<TValue>? right) => 
+        !Equals(left, right);
 }

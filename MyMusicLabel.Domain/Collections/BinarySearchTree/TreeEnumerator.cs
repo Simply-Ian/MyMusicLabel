@@ -32,7 +32,7 @@ where T : IComparable<T>, IEquatable<T>
             } 
         }
         _visitedNodes.Add(_current!);
-        return previousNode != _current;
+        return !ReferenceEquals(previousNode, _current);
     }
     
     private bool CanVisitRightChild => (_current?.HasRightChild ?? false) && !_visitedNodes.Contains(_current.RightChild!);

@@ -1,3 +1,5 @@
+using MyMusicLabel.Domain.Serializers;
+
 namespace MyMusicLabel.Domain.Collections.BinarySearchTree;
 
 internal class TreeNode<T>(T val, TreeNode<T>? parent) 
@@ -47,4 +49,60 @@ internal class TreeNode<T>(T val, TreeNode<T>? parent)
             RightChild = null;
         }
     }
+
+    #region Equality
+    public bool Equals(TreeNode<T>? other)
+    {
+        if (other is null) return false;
+        if (ReferenceEquals(this, other)) return true;
+        return EqualityComparer<T>.Default.Equals(Value, other.Value);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is null) return false;
+        if (ReferenceEquals(this, obj)) return true;
+        if (obj.GetType() != GetType()) return false;
+        return Equals((TreeNode<T>)obj);
+    }
+
+    public override int GetHashCode()
+    {
+        return EqualityComparer<T>.Default.GetHashCode(Value);
+    }
+
+    public static bool operator ==(TreeNode<T>? left, TreeNode<T>? right)
+    {
+        return Equals(left, right);
+    }
+
+    public static bool operator !=(TreeNode<T>? left, TreeNode<T>? right)
+    {
+        return !Equals(left, right);
+    }
+    #endregion
+    
+    #region Serialization
+    public static implicit operator TreeNodeMemento<T>? (TreeNode<T>? node) =>
+        node is null? null
+            : new TreeNodeMemento<T>
+            {
+                LeftChild = node.LeftChild, 
+                RightChild = node.RightChild,
+                Value = node.Value
+            };
+
+    public static implicit operator TreeNode<T>?(TreeNodeMemento<T>? memento)
+    {
+        if (memento is null) return null;
+        var node = new TreeNode<T>(memento.Value, null)
+            {
+                LeftChild = memento.LeftChild, 
+                RightChild = memento.RightChild
+            };
+        node.LeftChild?.Parent = node;
+        node.RightChild?.Parent = node;
+        return node;
+    }
+    #endregion
 }

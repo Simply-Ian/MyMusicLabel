@@ -1,6 +1,7 @@
 using System.Collections;
 using MoreLinq;
 using MyMusicLabel.Domain.Collections.BinarySearchTree;
+using MyMusicLabel.Domain.Serializers;
 
 namespace MyMusicLabel.Domain.Collections.Chain;
 
@@ -24,12 +25,7 @@ public class Chain<T> : ICollection<T> where T: IComparable<T>, IEquatable<T>
     производных классов в этой сборке */
     private protected BinarySearchTree<ChainRing<T>> _tree = new();
     
-    // А тут использую yield, потому что мне лень конвертировать энумератор дерева в энумератор цепочки вручную
-    public IEnumerator<T> GetEnumerator()
-    {
-        foreach (var node in _tree) 
-            yield return node.Value.StoredItem;
-    }
+    public IEnumerator<T> GetEnumerator() => _tree.Select(node => node.Value.StoredItem).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     
@@ -86,4 +82,11 @@ public class Chain<T> : ICollection<T> where T: IComparable<T>, IEquatable<T>
 
     public int Count => (int)_tree.Count;
     public bool IsReadOnly => false;
+    
+    #region Serialization
+    public static implicit operator ChainMemento<T>(Chain<T> chain) =>
+        new() { Tree = chain._tree };
+    public static explicit operator Chain<T>(ChainMemento<T> memento) =>
+        new() {_tree = memento.Tree};
+    #endregion
 }

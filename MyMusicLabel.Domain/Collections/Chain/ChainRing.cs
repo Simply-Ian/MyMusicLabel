@@ -4,10 +4,17 @@ namespace MyMusicLabel.Domain.Collections.Chain;
 /// Нужен, так как хранить в дереве кортежи неинтуитивно: непонятно, что значит второй элемент-число/
 /// Сравнивается только по хранимому значению, чтобы правильно хранилось в дереве
 /// </summary>
-internal class ChainRing<TItem>(TItem item) : IComparable<ChainRing<TItem>>, IEquatable<ChainRing<TItem>> 
+public class ChainRing<TItem>: IComparable<ChainRing<TItem>>, IEquatable<ChainRing<TItem>> 
     where TItem: IComparable<TItem>, IEquatable<TItem>
 {
-    public TItem StoredItem = item;
+    public ChainRing(TItem StoredItem)
+    {
+        this.StoredItem = StoredItem;
+    }
+    
+    public ChainRing() {} // Для XML-сериализации
+
+    public TItem? StoredItem;
     public uint LargerElementsCount;
     
     public int CompareTo(ChainRing<TItem> other) => StoredItem.CompareTo(other.StoredItem);
@@ -22,5 +29,5 @@ internal class ChainRing<TItem>(TItem item) : IComparable<ChainRing<TItem>>, IEq
     public static bool operator ==(ChainRing<TItem> left, ChainRing<TItem> right) => left.Equals(right);
     public static bool operator !=(ChainRing<TItem> left, ChainRing<TItem> right) => !left.Equals(right);
     public static implicit operator ChainRing<TItem>(TItem item) => new(item);
-    public override string ToString() => $"Ring({item}, {LargerElementsCount})";
+    public override string ToString() => $"Ring({StoredItem}, {LargerElementsCount})";
 }
