@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("Tests")]
 namespace MyMusicLabel.Infrastructure.Services.Logging;
 
 internal static class LogFormatter
