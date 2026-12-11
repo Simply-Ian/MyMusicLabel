@@ -57,7 +57,7 @@ public class Artist (Guid id, string name) : BaseEntity(id)
 
     public void RemoveRelease(Guid releaseId)
     {
-        var release = _releases.First(r => r.Id == releaseId) ?? throw new ReleaseNotFoundException(releaseId);
+        var release = _releases.FirstOrDefault(r => r.Id == releaseId) ?? throw new ReleaseNotFoundException(releaseId);
         if (release.IsPublishedAnywhere)
             throw new InvalidOperationException($"Cannot remove already published release");
         _releases.Remove(release);
