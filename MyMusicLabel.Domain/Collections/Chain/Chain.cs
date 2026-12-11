@@ -67,11 +67,13 @@ public class Chain<T> : ICollection<T> where T: IComparable<T>, IEquatable<T>
 
     public uint CountInInterval(T startInclusive, T endInclusive)
     {
+        if (startInclusive.CompareTo(endInclusive) > 0) return 0;
         var startNode = _tree
             .FirstOrDefault(
                 node => node.Value.StoredItem.CompareTo(startInclusive) >= 0
             )?.Value;
         if (startNode is null) return 0;
+        if (startNode.CompareTo(endInclusive) == 0) return _tree.ItemCount(startNode.StoredItem);
         var endNode = _tree
                     .LastOrDefault(
                         node => node.Value.StoredItem.CompareTo(endInclusive) <= 0
