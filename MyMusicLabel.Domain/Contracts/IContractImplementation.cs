@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+[assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")] // Для юнит-тестов
+
 namespace MyMusicLabel.Domain.Contracts;
 
 internal interface IContractImplementation
